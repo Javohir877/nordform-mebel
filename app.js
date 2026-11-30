@@ -326,13 +326,30 @@
         '<div class="line__row"><div class="qty"><button data-q="-1" aria-label="Kamaytirish">−</button><span>' + l.qty + '</span><button data-q="1" aria-label="Ko\'paytirish">+</button></div>' +
         '<span class="price">' + money(calcPrice(p, l.mat, l.size) * l.qty) + '</span></div>' +
         '<button class="line__remove" data-rm>Olib tashlash</button></div></div>';
-    }).join("");
+    }).join("") + recsHTML();
     var total = cartTotal();
-    foot.innerHTML = '<div class="sum"><span>Mahsulotlar (' + cartQty() + ')</span><span>' + money(total) + '</span></div>' +
+    foot.innerHTML = '<div class="cart-sum"><h4 class="cart-sum__title">Buyurtma xulosasi</h4><div class="sum"><span>Mahsulotlar (' + cartQty() + ')</span><span>' + money(total) + '</span></div>' +
       '<div class="sum"><span>Yetkazish va yig\'ish</span><span>Bepul</span></div>' +
       '<div class="sum"><span>Muddatli to\'lov, 12 oy</span><span>' + money(Math.ceil(total / 12 / 1000) * 1000) + ' / oy</span></div>' +
       '<div class="sum sum--total"><span>Jami</span><span>' + money(total) + '</span></div>' +
-      '<button class="btn btn--dark btn--block" data-checkout>Buyurtma berish ' + ICON("i-arrow") + '</button>';
+      '<button class="btn btn--dark btn--block" data-checkout>Buyurtma berish ' + ICON("i-arrow") + '</button>' +
+      '<ul class="cart-perks"><li>Bepul yetkazish va yig\'ish</li><li>5 yil kafolat</li><li>14 kun ichida qaytarish</li></ul></div>';
+  }
+  /* savatdagi mebelga mos tavsiyalar: savatda yo'q kategoriyalardan */
+  function recsHTML() {
+    var inCart = {}, inCats = {};
+    cart.forEach(function (l) { inCart[l.id] = 1; inCats[byId[l.id].cat] = 1; });
+    var seen = {}, recs = [];
+    D.PRODUCTS.slice().sort(function (a, b) { return (b.badge === "Bestseller") - (a.badge === "Bestseller") || a.order - b.order; })
+      .forEach(function (p) {
+        if (recs.length < 3 && !inCart[p.id] && !inCats[p.cat] && !seen[p.cat]) { seen[p.cat] = 1; recs.push(p); }
+      });
+    if (!recs.length) return "";
+    return '<div class="recs"><h4>Bunga mos keladi</h4><div class="recs__grid">' + recs.map(function (p) {
+      return '<div class="rec" data-rec="' + p.id + '"><img src="' + img(p.img, 300) + '" alt="' + esc(p.name) + '" loading="lazy" data-recopen' + FAIL + '>' +
+        '<b data-recopen>' + esc(p.name) + '</b><span>' + money(p.price) + '</span>' +
+        '<button class="btn btn--line" data-recadd>Qo\'shish</button></div>';
+    }).join("") + '</div></div>';
   }
   function emptyHTML(icon, title, text) {
     return '<div class="drawer-empty">' + ICON(icon) + '<b>' + title + '</b><p>' + text + '</p><a href="#katalog" class="btn btn--line" data-cat="all" data-closedrawer>Katalogga o\'tish</a></div>';
@@ -357,6 +374,13 @@
     if (t.closest("[data-checkout]")) { step = "checkout"; renderDrawer(); return; }
     if (t.closest("[data-back]")) { step = "list"; renderDrawer(); return; }
     if (t.closest("[data-submit]")) { submitOrder(); return; }
+    var rec = t.closest("[data-rec]");
+    if (rec) {
+      var rid = rec.dataset.rec;
+      if (t.closest("[data-recadd]")) { addToCart(rid, byId[rid].colors[0], 0, 0, 1); renderDrawer(); }
+      else if (t.closest("[data-recopen]")) openModal(rid);
+      return;
+    }
     var line = t.closest(".line"); if (!line) return;
     var id = line.dataset.id;
     if (t.closest("[data-open]")) { openModal(id); return; }

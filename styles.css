@@ -489,3 +489,41 @@ h1 em, h2 em { font-style: italic; color: var(--gold-2); }
 
 /* header sevimlilar tugmasi olib tashlandi (savat ichidagi tab orqali ochiladi) */
 #favBtn { display: none !important; }
+/* sevimlilar funksiyasi butunlay olib tashlandi */
+.card__fav, [data-mfav], .tabs button[data-tab="fav"] { display: none !important; }
+
+/* ===== Savat sahifasi (A variant): chapda mahsulotlar, o'ngda yopishgan xulosa ===== */
+.drawer { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); background: #fff; }
+.drawer__head { grid-column: 1 / -1; padding: 18px max(24px, calc((100vw - 1260px) / 2)) 0; }
+.drawer__head .tabs button { font-family: var(--serif); font-size: 30px; font-weight: 500; color: var(--ink); border: 0; padding: 10px 0 18px; }
+.drawer__body { padding: 12px 40px 40px max(24px, calc((100vw - 1260px) / 2)); }
+.drawer__foot { border-top: 0; background: transparent; padding: 28px max(24px, calc((100vw - 1260px) / 2)) 28px 0; overflow: auto; }
+.cart-sum { background: var(--paper); padding: 26px 24px; position: sticky; top: 0; }
+.cart-sum__title { margin: 0 0 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.cart-sum .sum--total { border-top: 1px solid var(--line); padding-top: 14px; }
+.cart-perks { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.cart-perks li::before { content: "✓"; color: var(--gold); margin-right: 10px; font-weight: 700; }
+.drawer .line { grid-template-columns: 120px 1fr; gap: 22px; padding: 22px 0; }
+.drawer .line img { width: 120px; height: 140px; }
+.drawer .line__name { font-size: 24px; }
+.recs { margin-top: 40px; }
+.recs h4 { margin: 0 0 16px; font-family: var(--serif); font-size: 26px; font-weight: 500; }
+.recs__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.rec { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.rec img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: var(--paper); cursor: pointer; }
+.rec b { font-family: var(--serif); font-size: 19px; font-weight: 500; cursor: pointer; line-height: 1.15; }
+.rec span { color: var(--ink-2); font-weight: 600; }
+.rec .btn { height: 36px; font-size: 11px; padding: 0 12px; margin-top: 4px; }
+.drawer-empty, .success, .checkout { max-width: 560px; }
+@media (max-width: 900px) {
+  .drawer { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; overflow: auto; }
+  .drawer__head { padding: 10px 16px 0; }
+  .drawer__head .tabs button { font-size: 26px; }
+  .drawer__body { padding: 8px 16px 24px; overflow: visible; }
+  .drawer__foot { padding: 0 16px 24px; overflow: visible; }
+  .drawer .line { grid-template-columns: 90px 1fr; gap: 14px; }
+  .drawer .line img { width: 90px; height: 108px; }
+  .drawer .line__name { font-size: 20px; }
+  .recs__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .rec b { font-size: 15px; }
+}
