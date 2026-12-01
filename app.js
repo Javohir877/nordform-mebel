@@ -11,6 +11,7 @@
 
   /* ---------- helpers ---------- */
   function img(id, w) { return "https://images.unsplash.com/photo-" + id + "?w=" + w + "&q=70&auto=format&fit=crop"; }
+  function pic(p, c) { return (p.imgs && p.imgs[c]) || p.img; }
   function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function calcPrice(p, mat, size) {
@@ -96,17 +97,15 @@
 
   function cardHTML(p, i) {
     var col = cardColor(p);
-    var fav = favs.indexOf(p.id) > -1;
     var badge = p.badge ? '<span class="card__badge' + (p.badge === "Yangi" ? " card__badge--new" : "") + '">' + esc(p.badge) + '</span>' : "";
-    return '<article class="card" data-id="' + p.id + '" style="animation-delay:' + Math.min(i, 8) * 40 + 'ms">' +
+    return '<article class="card" data-id="' + p.id + '" style="animation-delay:' + Math.min(i, 9) * 60 + 'ms">' +
       '<div class="card__media" data-open>' +
-        '<img loading="lazy" decoding="async" src="' + img(p.img, 600) + '" srcset="' + img(p.img, 400) + ' 400w, ' + img(p.img, 700) + ' 700w" sizes="(max-width:1024px) 50vw, 30vw" alt="' + esc(p.name) + '"' + FAIL + '>' +
+        '<img loading="lazy" decoding="async" src="' + img(pic(p, col), 600) + '" srcset="' + img(pic(p, col), 400) + ' 400w, ' + img(pic(p, col), 700) + ' 700w" sizes="(max-width:1024px) 50vw, 30vw" alt="' + esc(p.name) + '"' + FAIL + '>' +
         badge +
-        '<button class="card__fav' + (fav ? " is-fav" : "") + '" data-fav aria-label="Sevimlilarga" aria-pressed="' + fav + '">' + ICON("i-heart") + '</button>' +
         '<button class="card__quick" data-open>Tez ko\'rish</button>' +
       '</div>' +
       '<div class="card__body">' +
-        '<div class="card__top"><h3 class="card__name" data-open>' + esc(p.name) + '</h3><span class="card__cat">' + esc(catName[p.cat]) + '</span></div>' +
+        '<div class="card__top"><span class="card__cat">' + esc(catName[p.cat]) + '</span><h3 class="card__name" data-open>' + esc(p.name) + '</h3></div>' +
         swatchHTML(p, col) +
         '<div class="card__row"><span class="price"><small>dan </small>' + money(p.price) + '</span>' +
         '<button class="card__add" data-add aria-label="Savatga qo\'shish">' + ICON("i-bag") + '</button></div>' +
@@ -160,6 +159,7 @@
         pick[p.id] = sw.dataset.sw;
         $$(".sw", card).forEach(function (b) { var on = b === sw; b.classList.toggle("is-active", on); b.setAttribute("aria-checked", on); });
         $(".sw-label", card).textContent = D.COLORS[sw.dataset.sw].name;
+        if (p.imgs) { var ci = $(".card__media img", card), id2 = pic(p, sw.dataset.sw); ci.srcset = img(id2, 400) + " 400w, " + img(id2, 700) + " 700w"; ci.src = img(id2, 600); }
         return;
       }
       if (t.closest("[data-fav]")) { toggleFav(p.id); return; }
@@ -225,10 +225,17 @@
   /* mobile nav + filters */
   var overlay = $("#overlay");
   var layers = [];
-  function showOverlay(closeFn) { layers.push(closeFn); overlay.hidden = false; document.body.classList.add("lock"); }
+  var ovT;
+  function showOverlay(closeFn) {
+    layers.push(closeFn); clearTimeout(ovT);
+    overlay.classList.remove("is-leaving"); overlay.hidden = false; document.body.classList.add("lock");
+  }
   function hideOverlay(closeFn) {
     layers = layers.filter(function (f) { return f !== closeFn; });
-    if (!layers.length) { overlay.hidden = true; document.body.classList.remove("lock"); }
+    if (layers.length) return;
+    document.body.classList.remove("lock");
+    overlay.classList.add("is-leaving");
+    ovT = setTimeout(function () { overlay.hidden = true; overlay.classList.remove("is-leaving"); }, reduceMotion ? 0 : 350);
   }
   overlay.addEventListener("click", function () { var f = layers[layers.length - 1]; if (f) f(); });
   function openNav() { $("#nav").classList.add("is-open"); $(".header").classList.add("nav-open"); showOverlay(closeNav); }
@@ -282,11 +289,15 @@
   }
 
   /* ---------- drawer ---------- */
-  var drawer = $("#drawer"), drawerOpen = false, tab = "cart", step = "list";
+  var drawer = $("#drawer"), drawerOpen = false, tab = "cart", step = "list", drawerT;
   function openDrawer(which) {
     tab = which || "cart"; step = "list";
-    renderDrawer();
-    if (!drawerOpen) { drawerOpen = true; drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); showOverlay(closeDrawer); }
+    if (!drawerOpen) {
+      clearTimeout(drawerT); drawer.classList.remove("is-static");
+      renderDrawer();
+      drawerOpen = true; drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false"); showOverlay(closeDrawer);
+      drawerT = setTimeout(function () { drawer.classList.add("is-static"); }, 800);
+    } else renderDrawer();
     setTimeout(function () { $("#drawerClose").focus(); }, 50);
   }
   function closeDrawer() {
@@ -321,7 +332,7 @@
     body.innerHTML = cart.map(function (l, i) {
       var p = byId[l.id], c = D.COLORS[l.color];
       var meta = ['<i style="background:' + c.hex + '"></i>' + esc(c.name), optLabel(p, "material", l.mat), optLabel(p, "size", l.size)].filter(Boolean).join(" · ");
-      return '<div class="line" data-i="' + i + '" data-id="' + l.id + '"><img src="' + img(p.img, 200) + '" alt="" data-open loading="lazy"' + FAIL + '>' +
+      return '<div class="line" data-i="' + i + '" data-id="' + l.id + '"><img src="' + img(pic(p, l.color), 200) + '" alt="" data-open loading="lazy"' + FAIL + '>' +
         '<div><div class="line__name" data-open>' + esc(p.name) + '</div><div class="line__meta">' + meta + '</div>' +
         '<div class="line__row"><div class="qty"><button data-q="-1" aria-label="Kamaytirish">−</button><span>' + l.qty + '</span><button data-q="1" aria-label="Ko\'paytirish">+</button></div>' +
         '<span class="price">' + money(calcPrice(p, l.mat, l.size) * l.qty) + '</span></div>' +
@@ -346,7 +357,7 @@
       });
     if (!recs.length) return "";
     return '<div class="recs"><h4>Bunga mos keladi</h4><div class="recs__grid">' + recs.map(function (p) {
-      return '<div class="rec" data-rec="' + p.id + '"><img src="' + img(p.img, 300) + '" alt="' + esc(p.name) + '" loading="lazy" data-recopen' + FAIL + '>' +
+      return '<div class="rec" data-rec="' + p.id + '"><div class="rec__media"><img src="' + img(p.img, 400) + '" alt="' + esc(p.name) + '" loading="lazy" data-recopen' + FAIL + '></div>' +
         '<b data-recopen>' + esc(p.name) + '</b><span>' + money(p.price) + '</span>' +
         '<button class="btn btn--line" data-recadd>Qo\'shish</button></div>';
     }).join("") + '</div></div>';
@@ -363,9 +374,12 @@
       '<label>To\'lov usuli<select name="pay"><option>Naqd yoki karta (yetkazilganda)</option><option>Muddatli to\'lov, 12 oy</option><option>Bank o\'tkazmasi</option></select></label>' +
       '<p style="font-size:12.5px;color:var(--muted);margin:0">Menejerimiz 15 daqiqa ichida qo\'ng\'iroq qilib, buyurtmani tasdiqlaydi.</p>' +
       '</form>';
-    $("#drawerFoot").innerHTML = '<div class="sum sum--total"><span>Jami</span><span>' + money(cartTotal()) + '</span></div>' +
+    $("#drawerFoot").innerHTML = '<div class="cart-sum"><h4 class="cart-sum__title">To\'lov</h4>' +
+      '<div class="sum"><span>Mahsulotlar (' + cartQty() + ')</span><span>' + money(cartTotal()) + '</span></div>' +
+      '<div class="sum"><span>Yetkazish va yig\'ish</span><span>Bepul</span></div>' +
+      '<div class="sum sum--total"><span>Jami</span><span>' + money(cartTotal()) + '</span></div>' +
       '<button class="btn btn--gold btn--block" data-submit>Buyurtmani tasdiqlash</button>' +
-      '<button class="btn btn--block" style="margin-top:6px" data-back>← Savatga qaytish</button>';
+      '<button class="btn btn--block" data-back>← Savatga qaytish</button></div>';
   }
 
   drawer.addEventListener("click", function (e) {
@@ -405,22 +419,25 @@
     cart = []; saveCart(); updateCounts(); step = "done";
     $("#drawerBody").innerHTML = '<div class="success"><svg class="logo__mark"><use href="#logo-mark"/></svg><h3>Rahmat, ' + esc(name.split(" ")[0]) + '!</h3>' +
       '<p>Buyurtmangiz qabul qilindi. Raqami: <b>' + num + '</b>.<br>Menejerimiz tez orada ' + esc(f.phone.value) + ' raqamiga qo\'ng\'iroq qiladi.</p></div>';
-    $("#drawerFoot").innerHTML = '<button class="btn btn--line btn--block" data-closedrawer>Xaridni davom ettirish</button>';
+    $("#drawerFoot").innerHTML = '<div class="cart-sum"><button class="btn btn--dark btn--block" data-closedrawer>Xaridni davom ettirish</button></div>';
   }
 
   /* ---------- product modal ---------- */
-  var modal = $("#modal"), mState = null, lastFocus = null;
+  var modal = $("#modal"), mState = null, lastFocus = null, modalT;
   function openModal(id) {
     var p = byId[id];
     lastFocus = document.activeElement;
-    mState = { id: id, color: cardColor(p), mat: 0, size: 0, qty: 1 };
+    clearTimeout(modalT); modal.classList.remove("is-closing");
+    mState = { id: id, color: cardColor(p), mat: 0, size: 0, qty: 1, fresh: true };
     renderModal();
+    mState.fresh = false;
     if (modal.hidden) { modal.hidden = false; document.body.classList.add("lock"); }
     setTimeout(function () { var c = $(".modal__close"); if (c) c.focus({ preventScroll: true }); $("#modalBox").scrollTop = 0; }, 30);
   }
   function closeModal() {
-    if (modal.hidden) return;
-    modal.hidden = true;
+    if (modal.hidden || modal.classList.contains("is-closing")) return;
+    modal.classList.add("is-closing");
+    modalT = setTimeout(function () { modal.hidden = true; modal.classList.remove("is-closing"); }, reduceMotion ? 0 : 280);
     if (!layers.length) document.body.classList.remove("lock");
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
@@ -436,9 +453,8 @@
   function renderModal() {
     var p = byId[mState.id];
     var price = calcPrice(p, mState.mat, mState.size);
-    var fav = favs.indexOf(p.id) > -1;
     $("#modalBox").innerHTML =
-      '<div class="modal__media"><img src="' + img(p.img, 1000) + '" alt="' + esc(p.name) + '"' + FAIL + '>' +
+      '<div class="modal__media' + (mState.fresh ? "" : " is-static") + '"><img src="' + img(pic(p, mState.color), 1000) + '" alt="' + esc(p.name) + '"' + FAIL + '>' +
       (p.badge ? '<span class="card__badge' + (p.badge === "Yangi" ? " card__badge--new" : "") + '">' + esc(p.badge) + '</span>' : "") + '</div>' +
       '<div class="modal__info">' +
         '<button class="icon-btn modal__close" data-mclose aria-label="Yopish">' + ICON("i-close") + '</button>' +
@@ -451,7 +467,6 @@
         '<div class="modal__actions">' +
           '<div class="qty"><button data-mq="-1" aria-label="Kamaytirish">−</button><span>' + mState.qty + '</span><button data-mq="1" aria-label="Ko\'paytirish">+</button></div>' +
           '<button class="btn btn--dark" data-madd>' + ICON("i-bag") + ' Savatga qo\'shish</button>' +
-          '<button class="icon-btn' + (fav ? " is-fav" : "") + '" data-mfav="' + p.id + '" aria-label="Sevimlilarga" aria-pressed="' + fav + '">' + ICON("i-heart") + '</button>' +
         '</div>' +
         '<div class="modal__meta"><div><span>O\'lchamlari</span><b>' + esc(p.dims) + '</b></div><div><span>Yetkazish</span><b>3–7 kun, bepul</b></div><div><span>Kafolat</span><b>5 yil</b></div></div>' +
       '</div>';
@@ -508,17 +523,32 @@
 
   /* hero slider: fade in / fade out */
   (function () {
-    var hero = $(".hero"), slides = $$(".hero__img", hero), cur = 0;
+    var hero = $(".hero"), slides = $$(".hero__img", hero), cur = 0, timer, DUR = 6000;
     if (slides.length < 2) return;
-    slides[0].classList.add("is-on");
-    hero.classList.add("is-slider");
-    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setInterval(function () {
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var pager = document.createElement("div");
+    pager.className = "hero__pager";
+    pager.style.setProperty("--slide", DUR / 1000 + "s");
+    pager.innerHTML = '<div class="hero__label"></div><div class="hero__dots">' +
+      slides.map(function (s, i) { return '<button aria-label="' + (i + 1) + '-slayd"></button>'; }).join("") + '</div>';
+    hero.appendChild(pager);
+    var dots = $$(".hero__dots button", pager), label = $(".hero__label", pager);
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function go(n) {
       slides[cur].classList.remove("is-on");
-      cur = (cur + 1) % slides.length;
+      cur = (n + slides.length) % slides.length;
       slides[cur].loading = "eager";
       slides[cur].classList.add("is-on");
-    }, 5500);
+      dots.forEach(function (d, i) { d.classList.toggle("is-done", i < cur); d.classList.remove("is-on"); });
+      void pager.offsetWidth;
+      dots[cur].classList.add("is-on");
+      label.innerHTML = '<span>' + pad(cur + 1) + ' / ' + pad(slides.length) + '</span><b><span>' + esc(slides[cur].dataset.label || "") + '</span></b>';
+      clearTimeout(timer);
+      if (!still) timer = setTimeout(function () { go(cur + 1); }, DUR);
+    }
+    pager.addEventListener("click", function (e) { var i = dots.indexOf(e.target.closest("button")); if (i > -1) go(i); });
+    hero.classList.add("is-slider");
+    go(0);
   })();
 
   /* ---------- jonli effektlar ---------- */
@@ -572,12 +602,12 @@
 
   /* scroll reveal */
   if ("IntersectionObserver" in window && !reduceMotion) {
-    var groups = [".section__head", ".trust__item", ".cat", ".room", ".about__logo", ".about__text > *", ".service__card", ".footer__cta", ".footer__grid > *", ".footer__pay"];
+    var groups = [".section__head", ".cat", ".room", ".about__logo", ".about__text > *", ".service__card", ".footer__cta", ".footer__grid > *", ".footer__pay"];
     groups.forEach(function (sel) {
       $$(sel).forEach(function (el) {
         var sibs = Array.prototype.indexOf.call(el.parentNode.children, el);
         el.classList.add("reveal");
-        el.style.setProperty("--d", Math.min(sibs, 6) * 0.08 + "s");
+        el.style.setProperty("--d", Math.min(sibs, 5) * 0.09 + "s");
       });
     });
     var rio = new IntersectionObserver(function (en) {
