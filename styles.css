@@ -247,19 +247,22 @@ h1 em, h2 em { font-style: italic; color: var(--gold-2); }
 
 /* Product card */
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 24px; }
-.card { position: relative; display: flex; flex-direction: column; animation: rise .7s var(--ease-out) both; --rise: 16px; }
-.card__media { position: relative; aspect-ratio: 4/5; overflow: hidden; background: #ece8e1; cursor: pointer; }
+.card { position: relative; display: flex; flex-direction: column; --rise: 16px; }
+/* Media: hover'da ko'tariladi, sichqoncha ortidan yengil 3D egiladi (--rx/--ry JS'dan) */
+.card__media { position: relative; aspect-ratio: 4/5; overflow: hidden; background: #ece8e1; cursor: pointer;
+  transform: perspective(1000px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--press, 1));
+  transition: transform .7s var(--ease-out), box-shadow var(--t2) var(--ease); }
 .card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-img) var(--ease-out), opacity var(--t2); }
 .card:hover .card__media img { transform: scale(1.045); }
 .card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(12,18,30,.2)); opacity: 0; transition: opacity var(--t2) var(--ease); pointer-events: none; }
 .card:hover .card__media::after { opacity: 1; }
 .card__badge { position: absolute; z-index: 1; top: 14px; left: 14px; background: rgba(255,255,255,.94); color: var(--ink); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; padding: 6px 10px 5px; line-height: 1; }
 .card__badge--new { background: var(--gold); color: #fff; }
-.card__quick { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,.95); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; overflow: hidden; isolation: isolate; opacity: 0; transform: translateY(12px); transition: transform var(--t2) var(--ease-out), opacity var(--t2) var(--ease), color var(--t2) var(--ease); }
+.card__quick { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 12px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255,255,255,.95); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; overflow: hidden; isolation: isolate; opacity: 0; transform: translateY(calc(100% + 14px)); transition: transform .55s var(--ease-out), opacity var(--t2) var(--ease), color var(--t2) var(--ease); }
 .card__quick::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--t2) var(--ease); pointer-events: none; }
 .card__quick:hover, .card__quick:focus-visible { color: #fff; }
 .card__quick:hover::before, .card__quick:focus-visible::before { transform: scaleY(1); }
-.card:hover .card__quick, .card__quick:focus-visible { opacity: 1; transform: none; }
+.card:hover .card__quick, .card__quick:focus-visible { opacity: 1; transform: none; transition-delay: 60ms, 60ms, 0s; }
 .card__body { padding-top: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .card__top { display: flex; flex-direction: column; gap: 4px; }
 .card__cat { font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: .18em; text-transform: uppercase; }
@@ -286,7 +289,51 @@ h1 em, h2 em { font-style: italic; color: var(--gold-2); }
 .sw { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,.14); position: relative; transition: transform var(--t1) var(--ease), box-shadow var(--t1) var(--ease); }
 .sw:hover { transform: scale(1.14); }
 .sw.is-active { box-shadow: 0 0 0 2px #fff, 0 0 0 3.2px var(--gold); }
-.sw-label { font-size: 12px; color: var(--muted); margin-left: 4px; }
+.sw-label { display: inline-block; font-size: 12px; color: var(--muted); margin-left: 4px; }
+
+/* ---- Kartochka animatsiyalari ---- */
+/* 1. Ekranga kirganda: rasm pastdan yuqoriga "ochiladi", matn ketidan ko'tariladi */
+.grid.is-staged .card:not(.is-in) .card__media { clip-path: inset(100% 0 0 0); }
+.grid.is-staged .card:not(.is-in) .card__body { opacity: 0; }
+.card.is-in .card__media { animation: maskUp 1.05s var(--d, 0s) var(--ease-out) backwards; }
+.card.is-in .card__media > img { animation: imgSettle 1.5s var(--d, 0s) var(--ease-out) backwards; }
+.card.is-in .card__body { animation: rise .8s calc(var(--d, 0s) + .14s) var(--ease-out) backwards; --rise: 12px; }
+@keyframes maskUp { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes imgSettle { from { transform: scale(1.16); } }
+
+/* 2. Yorug'lik aksi: kursor turgan joyda yumshoq nur */
+.card__glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,.26), rgba(255,255,255,0) 58%); transition: opacity var(--t2) var(--ease); }
+
+/* 3. Badge: kirishda va hover'da bir marta yaltiraydi */
+.card__badge { overflow: hidden; }
+.card .card__badge::before, .card .card__badge::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 30%, rgba(184,146,74,.32) 50%, transparent 70%); }
+.card .card__badge--new::before, .card .card__badge--new::after { background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); }
+.card.is-in .card__badge::before { animation: sheen 1.2s calc(var(--d, 0s) + .8s) var(--ease) both; }
+@keyframes sheen { to { transform: translateX(120%); } }
+
+/* 4. Rang nomi almashganda yumshoq "aylanish", tanlangan rang halqasi pulsi */
+.sw-label.is-swap { animation: labelIn .45s var(--ease-out); }
+@keyframes labelIn { from { opacity: 0; transform: translateY(7px); } }
+.sw.is-pick { animation: swPick .5s var(--ease-out); }
+@keyframes swPick { 0% { box-shadow: 0 0 0 2px #fff, 0 0 0 2px var(--gold); } 45% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(184,146,74,.35); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card__media { --lift: -6px; box-shadow: 0 26px 40px -26px rgba(15,27,45,.5); }
+  .card:has(:focus-visible) .card__media { --lift: -6px; box-shadow: 0 26px 40px -26px rgba(15,27,45,.5); }
+  .card__media.is-tilt { transition: transform .45s var(--ease-out), box-shadow var(--t2) var(--ease); will-change: transform; }
+  .card:hover .card__glare { opacity: 1; }
+  .card:hover .card__badge::after { animation: sheen 1s .1s var(--ease) both; }
+  .card:hover .card__add { border-color: var(--gold); }
+  /* rang tanlash: kattalashadi va nomini ko'rsatadi */
+  .sw { transition: transform .35s var(--ease-out), box-shadow var(--t1) var(--ease); }
+  .sw:hover { transform: scale(1.22); }
+  .sw::after { content: attr(aria-label); position: absolute; left: 50%; bottom: calc(100% + 9px); padding: 5px 9px 4px; background: var(--ink); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(-50%, 4px) scale(calc(1 / 1.22)); transform-origin: 50% 100%; transition: opacity var(--t1) var(--ease), transform .35s var(--ease-out); z-index: 3; }
+  .sw:hover::after, .sw:focus-visible::after { opacity: 1; transform: translate(-50%, 0) scale(calc(1 / 1.22)); }
+  .sw:focus-visible:not(:hover)::after { transform: translate(-50%, 0); }
+}
+/* Teginishda: bosilganda rasm yengil "botadi", hech narsa osilib qolmaydi */
+@media (hover: none) { .card__media:active { --press: .985; transition-duration: .25s; } }
 .swatches--lg { gap: 10px; }
 .swatches--lg .sw { width: 34px; height: 34px; }
 
@@ -631,5 +678,7 @@ h1 em, h2 em { font-style: italic; color: var(--gold-2); }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .about__path { stroke-dashoffset: 0; }
   .reveal, .cat.reveal img, .room.reveal img { opacity: 1; transform: none; }
+  .card__media { transform: none !important; }
+  .card__glare, .card .card__badge::before, .card .card__badge::after { display: none; }
   .hero__dots button.is-on::after { transform: scaleX(1); }
 }

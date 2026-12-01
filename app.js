@@ -133,17 +133,17 @@
     return '<div class="swatches' + (lg ? " swatches--lg" : "") + '" role="radiogroup" aria-label="Rang">' +
       p.colors.map(function (k) {
         var c = D.COLORS[k];
-        return '<button class="sw' + (k === active ? " is-active" : "") + '" role="radio" aria-checked="' + (k === active) + '" data-sw="' + k + '" title="' + esc(c.name) + '" aria-label="' + esc(c.name) + '" style="background:' + c.hex + '"></button>';
+        return '<button class="sw' + (k === active ? " is-active" : "") + '" role="radio" aria-checked="' + (k === active) + '" data-sw="' + k + '" aria-label="' + esc(c.name) + '" style="background:' + c.hex + '"></button>';
       }).join("") + '<span class="sw-label">' + esc(D.COLORS[active].name) + '</span></div>';
   }
 
   function cardHTML(p, i) {
     var col = cardColor(p);
     var badge = p.badge ? '<span class="card__badge' + (p.badge === "Yangi" ? " card__badge--new" : "") + '">' + esc(p.badge) + '</span>' : "";
-    return '<article class="card" data-id="' + p.id + '" style="animation-delay:' + Math.min(i, 9) * 60 + 'ms">' +
+    return '<article class="card" data-id="' + p.id + '">' +
       '<div class="card__media" data-open>' +
         '<img loading="lazy" decoding="async" src="' + img(pic(p, col), 600) + '" srcset="' + img(pic(p, col), 400) + ' 400w, ' + img(pic(p, col), 700) + ' 700w" sizes="(max-width:1024px) 50vw, 30vw" alt="' + esc(p.name) + '"' + FAIL + '>' +
-        badge +
+        badge + '<span class="card__glare" aria-hidden="true"></span>' +
         '<button class="card__quick" data-open>Tez ko\'rish</button>' +
       '</div>' +
       '<div class="card__body">' +
@@ -157,6 +157,7 @@
   function renderGrid() {
     var list = filtered();
     $("#grid").innerHTML = list.map(cardHTML).join("");
+    stageCards();
     $("#empty").hidden = list.length > 0;
     $("#catalogTitle").textContent = F.cat === "all" ? "Barcha mebellar" : catName[F.cat];
     renderActive(list.length);
@@ -212,7 +213,9 @@
       if (sw) {
         pick[p.id] = sw.dataset.sw;
         $$(".sw", card).forEach(function (b) { var on = b === sw; b.classList.toggle("is-active", on); b.setAttribute("aria-checked", on); });
-        $(".sw-label", card).textContent = D.COLORS[sw.dataset.sw].name;
+        var lab = $(".sw-label", card);
+        lab.textContent = D.COLORS[sw.dataset.sw].name;
+        replay(lab, "is-swap"); replay(sw, "is-pick");
         if (p.imgs) swapPhoto("c:" + p.id, function () { return $(".card__media img:not(.img-ghost)", card); }, pic(p, sw.dataset.sw), 600, true);
         return;
       }
@@ -632,6 +635,62 @@
       { transform: "translate(" + dx * .55 + "px," + (dy * .55 - 60) + "px) scale(.5)", opacity: 1, offset: .6 },
       { transform: "translate(" + dx + "px," + dy + "px) scale(.08)", opacity: .3, borderRadius: "50%" }
     ], { duration: 850, easing: "cubic-bezier(.5,0,.2,1)" }).onfinish = function () { f.remove(); };
+  }
+
+  /* ---------- kartochka animatsiyalari ---------- */
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  /* ekranga kirgan kartochkalar navbat bilan ochiladi */
+  var cardIO = null;
+  function stageCards() {
+    var grid = $("#grid"), cards = $$(".card", grid);
+    if (reduceMotion || !("IntersectionObserver" in window)) { grid.classList.remove("is-staged"); cards.forEach(function (c) { c.classList.add("is-in"); }); return; }
+    if (!cardIO) cardIO = new IntersectionObserver(function (en) {
+      var k = 0;
+      en.filter(function (x) { return x.isIntersecting; })
+        .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; })
+        .forEach(function (x) {
+          x.target.style.setProperty("--d", Math.min(k++, 8) * 0.08 + "s");
+          x.target.classList.add("is-in");
+          cardIO.unobserve(x.target);
+        });
+    }, { threshold: .15, rootMargin: "0px 0px -30px 0px" });
+    else cardIO.disconnect();
+    grid.classList.add("is-staged");
+    cards.forEach(function (c) { cardIO.observe(c); });
+  }
+
+  /* 3D egilish + yorug'lik: faqat sichqoncha bilan, rAF orqali */
+  if (!reduceMotion && window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var gridEl = $("#grid"), tiltEl = null, tiltRect = null, px = 0, py = 0, tiltQueued = false;
+    var resetTilt = function () {
+      if (!tiltEl) return;
+      ["--rx", "--ry"].forEach(function (v) { tiltEl.style.removeProperty(v); });
+      tiltEl.classList.remove("is-tilt");
+      tiltEl = tiltRect = null;
+    };
+    var tiltFrame = function () {
+      tiltQueued = false;
+      if (!tiltEl || !tiltEl.isConnected) { tiltEl = null; return; }
+      if (!tiltRect) tiltRect = tiltEl.getBoundingClientRect();
+      var x = Math.min(Math.max((px - tiltRect.left) / tiltRect.width, 0), 1);
+      var y = Math.min(Math.max((py - tiltRect.top) / tiltRect.height, 0), 1);
+      var s = tiltEl.style;
+      s.setProperty("--ry", ((x - .5) * 6).toFixed(2) + "deg");
+      s.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg");
+      s.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      s.setProperty("--my", (y * 100).toFixed(1) + "%");
+    };
+    gridEl.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      var m = e.target.closest(".card__media");
+      if (m !== tiltEl) { resetTilt(); if (m) { tiltEl = m; m.classList.add("is-tilt"); } }
+      if (!m) return;
+      px = e.clientX; py = e.clientY;
+      if (!tiltQueued) { tiltQueued = true; requestAnimationFrame(tiltFrame); }
+    });
+    gridEl.addEventListener("pointerleave", resetTilt);
+    window.addEventListener("scroll", function () { tiltRect = null; }, { passive: true });
   }
 
   /* scroll progress, header soyasi, yuqoriga tugmasi */
