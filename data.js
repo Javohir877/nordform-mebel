@@ -81,7 +81,7 @@ window.NF = (function () {
     p("slide-eshik", "Slide surma eshigi", "eshiklar", "1585412727096-409979b24724", 3400000, ["eman", "yongoq", "oq"], "eshik", { desc: "Joy tejovchi surma eshik, yashirin relsli tizim bilan.", dims: "90 × 210 sm" }),
 
     // Stol va stullar
-    p("tulip-stul", "Tulip stuli", "stol-stul", "1592078615290-033ee584e267", 1200000, ["qora", "oq", "kulrang"], "stul", { badge: "Bestseller", desc: "Yumshoq o'rindiqli plastik qobiq va eman oyoqlar.", dims: "49 × 54 × 82 sm" }),
+    p("tulip-stul", "Tulip stuli", "stol-stul", "1592078615290-033ee584e267", 1200000, ["qora", "oq", "kulrang"], "stul", { imgs: { oq: "1519947486511-46149fa0a254", kulrang: "1598300042247-d088f8ab3a91" }, badge: "Bestseller", desc: "Yumshoq o'rindiqli plastik qobiq va eman oyoqlar.", dims: "49 × 54 × 82 sm" }),
     p("mila-stul", "Mila stuli", "stol-stul", "1598300042247-d088f8ab3a91", 1650000, ["kulrang", "bej", "yashil"], "stul", { desc: "Baland orqali, yog'och oyoqli ovqat stuli.", dims: "50 × 56 × 92 sm" }),
     p("lark-stul", "Lark bar stuli", "stol-stul", "1503602642458-232111445657", 950000, ["oq", "eman", "qora"], "stul", { desc: "Oshxona oroli uchun yengil bar stuli.", dims: "40 × 40 × 75 sm" }),
     p("loft-kreslo", "Loft lounge kreslosi", "stol-stul", "1501045661006-fcebe0257c3f", 2400000, ["bej", "kulrang", "terrakota"], "stul", { desc: "Metall karkas va yumshoq o'rindiq — dam olish burchagi uchun.", dims: "62 × 74 × 78 sm" }),
