@@ -12,6 +12,48 @@
   /* ---------- helpers ---------- */
   function img(id, w) { return "https://images.unsplash.com/photo-" + id + "?w=" + w + "&q=70&auto=format&fit=crop"; }
   function pic(p, c) { return (p.imgs && p.imgs[c]) || p.img; }
+  function srcSet(id) { return img(id, 400) + " 400w, " + img(id, 700) + " 700w"; }
+  /* Rang rasmlarini oldindan yuklash (kartochka: srcset, modal: 1000px) */
+  var preloaded = {};
+  function preload(id, w, sizes, done) {
+    var key = id + "|" + (sizes ? "set" : w);
+    var im = new Image();
+    if (sizes) { im.sizes = sizes; im.srcset = srcSet(id); }
+    im.src = img(id, w);
+    preloaded[key] = true;
+    if (!done) return;
+    var fin = function () { done(); fin = function () {}; };
+    if (im.decode) im.decode().then(fin, fin); else { im.onload = im.onerror = fin; }
+  }
+  function warmColors(p, w, sizes) {
+    if (!p.imgs) return;
+    p.colors.forEach(function (c) { var id = pic(p, c); if (!preloaded[id + "|" + (sizes ? "set" : w)]) preload(id, w, sizes); });
+  }
+  /* Rasmni almashtirish: yangisi yuklangach, eskisi ustida qisqa crossfade */
+  var wants = {}; // har bir joy (kartochka / modal) uchun oxirgi so'ralgan rasm
+  function swapPhoto(key, getEl, id, w, withSet, done) {
+    var el = getEl(); if (!el) return;
+    wants[key] = id;
+    preload(id, w, withSet ? el.sizes : null, function () {
+      var cur = getEl();
+      if (!cur || wants[key] !== id) return; // boshqa rang tanlangan yoki oyna yopilgan
+      var ghost = null;
+      if (!reduceMotion && cur.complete && cur.naturalWidth) {
+        ghost = document.createElement("img");
+        ghost.className = "img-ghost"; ghost.alt = ""; ghost.setAttribute("aria-hidden", "true");
+        ghost.src = cur.currentSrc || cur.src;
+        cur.parentNode.insertBefore(ghost, cur.nextSibling);
+      }
+      if (withSet) cur.srcset = srcSet(id);
+      cur.src = img(id, w);
+      cur.classList.remove("img-fail");
+      if (done) done();
+      if (ghost) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () { ghost.classList.add("is-out"); }); });
+        setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 520);
+      }
+    });
+  }
   function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function calcPrice(p, mat, size) {
@@ -142,6 +184,18 @@
     renderGrid();
   }
 
+  /* ---------- rang rasmlarini oldindan yuklash (hover / fokus / teginish) ---------- */
+  function warmCard(e) {
+    var card = e.target.closest && e.target.closest(".card");
+    if (!card || card.dataset.warm) return;
+    card.dataset.warm = "1";
+    var im = $(".card__media img", card), p = byId[card.dataset.id];
+    if (p && im) warmColors(p, 600, im.sizes);
+  }
+  document.addEventListener("mouseover", warmCard);
+  document.addEventListener("focusin", warmCard);
+  document.addEventListener("touchstart", warmCard, { passive: true });
+
   /* ---------- global click delegation ---------- */
   document.addEventListener("click", function (e) {
     var t = e.target;
@@ -159,7 +213,7 @@
         pick[p.id] = sw.dataset.sw;
         $$(".sw", card).forEach(function (b) { var on = b === sw; b.classList.toggle("is-active", on); b.setAttribute("aria-checked", on); });
         $(".sw-label", card).textContent = D.COLORS[sw.dataset.sw].name;
-        if (p.imgs) { var ci = $(".card__media img", card), id2 = pic(p, sw.dataset.sw); ci.srcset = img(id2, 400) + " 400w, " + img(id2, 700) + " 700w"; ci.src = img(id2, 600); }
+        if (p.imgs) swapPhoto("c:" + p.id, function () { return $(".card__media img:not(.img-ghost)", card); }, pic(p, sw.dataset.sw), 600, true);
         return;
       }
       if (t.closest("[data-fav]")) { toggleFav(p.id); return; }
@@ -429,7 +483,9 @@
     lastFocus = document.activeElement;
     clearTimeout(modalT); modal.classList.remove("is-closing");
     mState = { id: id, color: cardColor(p), mat: 0, size: 0, qty: 1, fresh: true };
+    wants.modal = null;
     renderModal();
+    warmColors(p, 1000);
     mState.fresh = false;
     if (modal.hidden) { modal.hidden = false; document.body.classList.add("lock"); }
     setTimeout(function () { var c = $(".modal__close"); if (c) c.focus({ preventScroll: true }); $("#modalBox").scrollTop = 0; }, 30);
@@ -454,7 +510,7 @@
     var p = byId[mState.id];
     var price = calcPrice(p, mState.mat, mState.size);
     $("#modalBox").innerHTML =
-      '<div class="modal__media' + (mState.fresh ? "" : " is-static") + '"><img src="' + img(pic(p, mState.color), 1000) + '" alt="' + esc(p.name) + '"' + FAIL + '>' +
+      '<div class="modal__media' + (mState.fresh ? "" : " is-static") + '"><img src="' + img(mState.shown || pic(p, mState.color), 1000) + '" alt="' + esc(p.name) + '"' + FAIL + '>' +
       (p.badge ? '<span class="card__badge' + (p.badge === "Yangi" ? " card__badge--new" : "") + '">' + esc(p.badge) + '</span>' : "") + '</div>' +
       '<div class="modal__info">' +
         '<button class="icon-btn modal__close" data-mclose aria-label="Yopish">' + ICON("i-close") + '</button>' +
@@ -475,7 +531,14 @@
     var t = e.target;
     if (t === modal || t.closest("[data-mclose]")) { closeModal(); return; }
     var sw = t.closest("[data-sw]");
-    if (sw) { mState.color = sw.dataset.sw; renderModal(); return; }
+    if (sw) {
+      var mp = byId[mState.id], shownId = mState.shown || pic(mp, mState.color), nextId = pic(mp, sw.dataset.sw);
+      mState.color = sw.dataset.sw;
+      if (nextId === shownId) { renderModal(); return; }
+      mState.shown = shownId; renderModal(); // rasm hozircha eskisi, yangisi yuklangach almashadi
+      swapPhoto("modal", function () { return $(".modal__media img:not(.img-ghost)"); }, nextId, 1000, false, function () { mState.shown = null; });
+      return;
+    }
     var seg = t.closest(".seg button");
     if (seg) { mState[seg.parentNode.dataset.seg === "material" ? "mat" : "size"] = +seg.dataset.i; renderModal(); return; }
     var q = t.closest("[data-mq]");
