@@ -91,7 +91,10 @@ h1 em, h2 em { font-style: italic; color: var(--gold-2); }
   .btn:active::before { transform: scaleY(1); transition-duration: var(--t1); }
 }
 .btn:active { transform: translateY(1px) scale(.99); }
-.btn--gold { background: var(--gold); color: #fff; --fill: var(--ink); }
+/* Oltin tugma: to'q ko'k fon + oltin matn va chegara; hoverda oltin pastdan to'ladi, matn to'q ko'k bo'ladi */
+.btn--gold { background: var(--navy); color: var(--gold-2); border-color: var(--gold-2); --fill: var(--gold-2); --fill-ink: var(--navy); }
+/* To'q ko'k fonli bloklarda teskari: oltin fon, to'q ko'k matn; hoverda to'q ko'k to'ladi */
+.service__card--navy .btn--gold, .about .btn--gold { background: var(--gold-2); color: var(--navy); --fill: var(--navy); --fill-ink: var(--gold-2); }
 .btn--dark { background: var(--ink); color: #fff; --fill: var(--gold); }
 .btn--line { border-color: var(--ink); background: transparent; --fill: var(--ink); }
 .btn--ghost-light { border-color: rgba(255,255,255,.55); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); background: rgba(255,255,255,.06); --fill: #fff; --fill-ink: var(--ink); }
@@ -99,7 +102,7 @@ h1 em, h2 em { font-style: italic; color: var(--gold-2); }
 .btn[disabled] { opacity: .4; pointer-events: none; }
 .btn:not([class*="btn--"]) { --fill: var(--paper); --fill-ink: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
-  .btn--gold:hover { box-shadow: 0 12px 28px -14px rgba(18,18,18,.55); }
+  .btn--gold:hover { box-shadow: 0 12px 28px -14px rgba(212,182,122,.55); }
   .btn--dark:hover { box-shadow: 0 12px 28px -14px rgba(140,106,44,.7); }
   .btn--ghost-light:hover { border-color: #fff; }
 }
