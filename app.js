@@ -10,9 +10,13 @@
   D.CATEGORIES.forEach(function (c) { catName[c.id] = c.name; });
 
   /* ---------- helpers ---------- */
-  function img(id, w) { return "https://images.unsplash.com/photo-" + id + "?w=" + w + "&q=70&auto=format&fit=crop"; }
+  /* Mahsulot rasmlari lokal (img/<id>-<rang>.webp, 500 va 1000px); kategoriyalar Unsplash'dan */
+  function img(id, w) {
+    if (id.indexOf("img/") === 0) return id + (w <= 500 ? "-500" : "") + ".webp";
+    return "https://images.unsplash.com/photo-" + id + "?w=" + w + "&q=70&auto=format&fit=crop";
+  }
   function pic(p, c) { return (p.imgs && p.imgs[c]) || p.img; }
-  function srcSet(id) { return img(id, 400) + " 400w, " + img(id, 700) + " 700w"; }
+  function srcSet(id) { return img(id, 500) + " 500w, " + img(id, 1000) + " 1000w"; }
   /* Rang rasmlarini oldindan yuklash (kartochka: srcset, modal: 1000px) */
   var preloaded = {};
   function preload(id, w, sizes, done) {
@@ -142,7 +146,7 @@
     var badge = p.badge ? '<span class="card__badge' + (p.badge === "Yangi" ? " card__badge--new" : "") + '">' + esc(p.badge) + '</span>' : "";
     return '<article class="card" data-id="' + p.id + '">' +
       '<div class="card__media" data-open>' +
-        '<img loading="lazy" decoding="async" src="' + img(pic(p, col), 600) + '" srcset="' + img(pic(p, col), 400) + ' 400w, ' + img(pic(p, col), 700) + ' 700w" sizes="(max-width:1024px) 50vw, 30vw" alt="' + esc(p.name) + '"' + FAIL + '>' +
+        '<img loading="lazy" decoding="async" src="' + img(pic(p, col), 500) + '" srcset="' + srcSet(pic(p, col)) + '" sizes="(max-width:1024px) 50vw, 30vw" alt="' + esc(p.name) + '"' + FAIL + '>' +
         badge + '<span class="card__glare" aria-hidden="true"></span>' +
         '<button class="card__quick" data-open>Tez ko\'rish</button>' +
       '</div>' +
@@ -191,7 +195,7 @@
     if (!card || card.dataset.warm) return;
     card.dataset.warm = "1";
     var im = $(".card__media img", card), p = byId[card.dataset.id];
-    if (p && im) warmColors(p, 600, im.sizes);
+    if (p && im) warmColors(p, 500, im.sizes);
   }
   document.addEventListener("mouseover", warmCard);
   document.addEventListener("focusin", warmCard);
@@ -216,7 +220,7 @@
         var lab = $(".sw-label", card);
         lab.textContent = D.COLORS[sw.dataset.sw].name;
         replay(lab, "is-swap"); replay(sw, "is-pick");
-        if (p.imgs) swapPhoto("c:" + p.id, function () { return $(".card__media img:not(.img-ghost)", card); }, pic(p, sw.dataset.sw), 600, true);
+        if (p.imgs) swapPhoto("c:" + p.id, function () { return $(".card__media img:not(.img-ghost)", card); }, pic(p, sw.dataset.sw), 500, true);
         return;
       }
       if (t.closest("[data-fav]")) { toggleFav(p.id); return; }
