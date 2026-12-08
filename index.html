@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=10">
 <link rel="preload" as="image" imagesizes="100vw" imagesrcset="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=70&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1600&q=70&auto=format&fit=crop 1600w, https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=2200&q=70&auto=format&fit=crop 2200w" fetchpriority="high">
 </head>
 <body>
@@ -34,23 +34,19 @@
   <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3 16L16 3l5 5L8 21z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2" stroke="currentColor" stroke-width="1.4"/></symbol>
   <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 
+<!-- Suzuvchi header: logotip, qidiruv, menyu, savat va asosiy tugma -->
 <header class="header" id="top">
-  <div class="wrap header__row">
-    <button class="icon-btn only-mobile" id="menuBtn" aria-label="Menyu"><svg><use href="#i-menu"/></svg></button>
+  <div class="header__bar">
     <a href="#top" class="logo" aria-label="NordForm bosh sahifa">
       <svg class="logo__mark"><use href="#logo-mark"/></svg>
       <span class="logo__word">Nord<em>Form</em></span>
     </a>
-    <nav class="nav" id="nav" aria-label="Asosiy menyu">
-      <a href="#katalog" data-cat="all">Katalog</a>
-      <a href="#katalog" data-cat="yumshoq">Yumshoq mebel</a>
-      <a href="#katalog" data-cat="yotoqxona">Yotoqxona</a>
-      <a href="#katalog" data-cat="oshxona">Oshxona</a>
-      <a href="#katalog" data-cat="eshiklar">Eshiklar</a>
-    </nav>
     <div class="header__tools">
       <label class="search" for="searchInput">
         <svg><use href="#i-search"/></svg>
@@ -59,12 +55,36 @@
       <button class="icon-btn only-mobile" id="searchToggle" aria-label="Qidirish"><svg><use href="#i-search"/></svg></button>
       <button class="icon-btn" id="favBtn" aria-label="Sevimlilar"><svg><use href="#i-heart"/></svg><span class="count" id="favCount" hidden>0</span></button>
       <button class="icon-btn" id="cartBtn" aria-label="Savat"><svg><use href="#i-bag"/></svg><span class="count count--gold" id="cartCount" hidden>0</span></button>
+      <button class="menu-btn" id="menuBtn" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="nav"><span class="menu-btn__txt">Menyu</span><span class="menu-btn__lines"><i></i><i></i></span></button>
+      <a href="#katalog" class="btn btn--gold header__cta" data-cat="all">Mebel tanlash</a>
     </div>
   </div>
 </header>
 
+<!-- To'liq ekranli menyu -->
+<nav class="menu" id="nav" aria-label="Asosiy menyu" aria-hidden="true">
+  <div class="menu__inner wrap">
+    <div class="menu__main">
+      <p class="menu__label">Bo'limlar</p>
+      <a href="#katalog" data-cat="all"><span>01</span>Katalog</a>
+      <a href="#kategoriyalar"><span>02</span>Kategoriyalar</a>
+      <a href="#yollar"><span>03</span>Xizmatlar</a>
+      <a href="#jarayon"><span>04</span>Buyurtma jarayoni</a>
+      <a href="#aloqa"><span>05</span>Aloqa</a>
+    </div>
+    <div class="menu__side">
+      <p class="menu__label">Kategoriyalar</p>
+      <div class="menu__cats" id="menuCats"></div>
+      <div class="menu__contact">
+        <a href="tel:+998712000000"><svg><use href="#i-phone"/></svg> +998 71 200 00 00</a>
+        <span>Har kuni 10:00 – 20:00</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
 <main>
-  <!-- Hero -->
+  <!-- Hero: to'liq ekran, katta sarlavha -->
   <section class="hero">
     <img class="hero__img" data-label="Iliq minimalizm" src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1600&q=70&auto=format&fit=crop"
          srcset="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&q=70&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1600&q=70&auto=format&fit=crop 1600w, https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=2200&q=70&auto=format&fit=crop 2200w"
@@ -75,28 +95,69 @@
     <img class="hero__img" data-label="Ochiq zal" loading="lazy" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1800&q=70&auto=format&fit=crop" alt="Yorug' ochiq zal va ovqat zonasi">
     <div class="hero__veil"></div>
     <div class="wrap hero__content">
-      <p class="eyebrow eyebrow--light">Kuz–qish 2026 kolleksiyasi</p>
-      <h1>Uyingiz uchun<br><em>sokin shakl.</em></h1>
-      <p class="hero__lead">Shimoliy dizayn, puxta material va har bir detalga hurmat. Divandan eshikkacha — bir uslubda.</p>
-      <div class="hero__cta">
-        <a href="#katalog" class="btn btn--gold">Katalogni ko'rish <svg><use href="#i-arrow"/></svg></a>
-        <a href="#xonalar" class="btn btn--ghost-light">Xonalar bo'yicha</a>
+      <h1 class="hero__title"><span>Uyingiz uchun</span> <span><em>sokin</em> shakl.</span></h1>
+      <div class="hero__meta">
+        <span>Kuz–qish 2026 kolleksiyasi</span>
+        <span>Toshkent · Samarqand · Farg'ona</span>
+      </div>
+      <div class="hero__bottom">
+        <p class="hero__lead">Shimoliy dizayn, puxta material va har bir detalga hurmat. Divandan eshikkacha — bitta uyg'un uslubda.</p>
+        <div class="hero__cta">
+          <a href="#katalog" class="btn btn--gold" data-cat="all">Katalogni ko'rish <svg><use href="#i-down"/></svg></a>
+          <a href="#missiya" class="btn btn--ghost-light">NordForm bilan tanishing</a>
+        </div>
+      </div>
+    </div>
+    <a href="#missiya" class="hero__scroll" aria-label="Pastga"><i></i>Pastga</a>
+  </section>
+
+  <!-- Missiya: rasm + katta bayonot + raqamlar -->
+  <section class="mission" id="missiya">
+    <div class="wrap mission__grid">
+      <figure class="mission__media">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1000&q=70&auto=format&fit=crop" alt="Bej tonlaridagi yorug' mehmonxona" onerror="this.classList.add('img-fail')">
+        <figcaption>NordForm · Toshkent shou-rumi</figcaption>
+      </figure>
+      <div class="mission__text">
+        <p class="eyebrow">Missiyamiz</p>
+        <p class="mission__statement" id="statement">Biz shunchaki mebel sotmaymiz. Biz o'nlab yillar yashaydigan uyga shakl beramiz — shuning uchun har bir detal muhim, ayniqsa ko'zga darhol tashlanmaydiganlari.</p>
+        <p class="mission__sub">Mutanosib o'lcham, tabiiy material, puxta chok va qulay foydalanish. Aynan shular mebel nafaqat olib kelingan kuni, balki o'n yildan keyin ham yoqishini belgilaydi.</p>
+        <div class="stats">
+          <div><span>Yillik tajriba</span><b data-count="12">12</b></div>
+          <div><span>Mamnun oila</span><b data-count="18000" data-suffix="+">18 000+</b></div>
+          <div><span>Shou-rum</span><b data-count="3" data-pad="2">03</b></div>
+        </div>
       </div>
     </div>
   </section>
 
-
-  <!-- Categories -->
-  <section class="section wrap" id="kategoriyalar">
-    <div class="section__head">
-      <div>
-        <p class="eyebrow">Kategoriyalar</p>
+  <!-- Kategoriyalar: gorizontal karusel -->
+  <section class="section" id="kategoriyalar">
+    <div class="wrap">
+      <div class="rule"><span>Kategoriyalar · 8 yo'nalish</span></div>
+      <div class="section__head section__head--split">
         <h2>Har bir <em>xona</em> uchun</h2>
-        <p class="section__sub">Mehmonxonadan bolalar xonasigacha — sakkiz yo'nalish, bitta uyg'un uslub.</p>
+        <p class="section__sub">Mehmonxonadan bolalar xonasigacha — sakkiz yo'nalish, bitta uyg'un uslub. Karuselni o'ngga suring.</p>
       </div>
-      <a href="#katalog" class="link-arrow" data-cat="all">Barcha mahsulotlar <svg><use href="#i-arrow"/></svg></a>
+      <div class="tabs-line" id="catTabs" role="tablist" aria-label="Kategoriya guruhlari">
+        <button class="is-active" data-group="all">Barchasi</button>
+        <button data-group="home">Uy uchun</button>
+        <button data-group="kitchen">Oshxona va ovqat</button>
+        <button data-group="work">Ofis va bolalar</button>
+      </div>
     </div>
-    <div class="cats" id="cats"></div>
+    <div class="rail" id="catRail">
+      <div class="rail__track" id="cats"></div>
+    </div>
+    <div class="wrap">
+      <div class="rail__nav" data-rail="catRail">
+        <div class="rail__bar"><i></i></div>
+        <span class="rail__count">01 / 08</span>
+        <button class="rail__btn" data-dir="-1" aria-label="Oldingi"><svg><use href="#i-arrow"/></svg></button>
+        <button class="rail__btn" data-dir="1" aria-label="Keyingi"><svg><use href="#i-arrow"/></svg></button>
+        <a href="#katalog" class="link-arrow" data-cat="all">Barchasi <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
   </section>
 
   <!-- Catalog -->
@@ -104,7 +165,7 @@
     <div class="wrap">
       <div class="section__head">
         <div>
-          <p class="eyebrow">Katalog</p>
+          <div class="rule rule--inline"><span>Katalog · 45 mahsulot</span></div>
           <h2 id="catalogTitle">Barcha mebellar</h2>
         </div>
         <div class="toolbar">
@@ -168,143 +229,256 @@
     </div>
   </section>
 
-  <!-- Inspiration -->
-  <section class="section wrap" id="xonalar">
-    <div class="section__head">
-      <div>
-        <p class="eyebrow">Ilhom</p>
-        <h2>Tayyor xona <em>yechimlari</em></h2>
-        <p class="section__sub">Dizaynerlarimiz jamlagan to'plamlar: bosing va shu xonaga mos mebellarni ko'ring.</p>
+  <!-- Nima uchun NordForm: belgimizning ma'nosi -->
+  <section class="why" id="biz">
+    <img class="why__bg" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1617104678098-de229db51175?w=1800&q=60&auto=format&fit=crop" alt="" aria-hidden="true">
+    <div class="why__veil"></div>
+    <div class="wrap why__inner">
+      <div class="why__head">
+        <div class="rule rule--light"><span>Nima uchun NordForm</span></div>
+        <h2>Mebelni o'zimiz uchun<br>yasayotgandek <em>yasaymiz.</em></h2>
       </div>
-    </div>
-    <div class="rooms">
-      <a class="room room--tall" href="#katalog" data-cat="yumshoq">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900&q=70&auto=format&fit=crop" alt="Bej tonlaridagi mehmonxona" onerror="this.classList.add('img-fail')">
-        <div class="room__cap"><span>Mehmonxona</span><b>Iliq minimalizm</b></div>
-      </a>
-      <a class="room" href="#katalog" data-cat="yotoqxona">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1617104678098-de229db51175?w=900&q=70&auto=format&fit=crop" alt="To'q devorli yotoqxona" onerror="this.classList.add('img-fail')">
-        <div class="room__cap"><span>Yotoqxona</span><b>Tungi sukunat</b></div>
-      </a>
-      <a class="room" href="#katalog" data-cat="oshxona">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=900&q=70&auto=format&fit=crop" alt="To'q ko'k oshxona" onerror="this.classList.add('img-fail')">
-        <div class="room__cap"><span>Oshxona</span><b>Navy va marmar</b></div>
-      </a>
-      <a class="room room--wide" href="#katalog" data-cat="stol-stul">
-        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=70&auto=format&fit=crop" alt="Yorug' ochiq zal va ovqat zonasi" onerror="this.classList.add('img-fail')">
-        <div class="room__cap"><span>Ovqat zonasi</span><b>Oila davrasida</b></div>
-      </a>
+      <div class="why__grid">
+        <article class="why__card why__card--logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" class="about__mark">
+            <rect x="3" y="3" width="34" height="34" fill="none" stroke="currentColor" stroke-width=".6"/>
+            <path class="about__path" d="M12 29V12l16 17V12" fill="none" stroke="currentColor" stroke-width=".8"/>
+            <circle cx="28" cy="7.6" r="1.6" fill="#c9a45c"/>
+          </svg>
+          <p>Belgimizning ma'nosi</p>
+        </article>
+        <article class="why__card">
+          <span class="why__num">01</span>
+          <span class="meaning__ico meaning__ico--sq"></span>
+          <h3>Ingichka kvadrat — uy</h3>
+          <p>To'rt devor, xona va mebelning o'zi. Sodda, mutanosib, ishonchli shakl — biz chizadigan har bir buyumning asosi.</p>
+        </article>
+        <article class="why__card">
+          <span class="why__num">02</span>
+          <span class="meaning__ico meaning__ico--n"></span>
+          <h3>Uzluksiz chiziq — N harfi</h3>
+          <p>Bitta uzilmas chiziq: g'oyadan tayyor mebelgacha yo'l. Loyiha, ishlab chiqarish va yig'ish — bir qo'lda.</p>
+        </article>
+        <article class="why__card">
+          <span class="why__num">03</span>
+          <span class="meaning__ico meaning__ico--dot"></span>
+          <h3>Oltin nuqta — Shimol yulduzi</h3>
+          <p>Qutb yulduzi doim yo'l ko'rsatadi. Biz uchun u — sifat va halollik mezoni. Chiziq aynan unga olib boradi.</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- About + logo meaning -->
-  <section class="about" id="biz">
-    <div class="wrap about__grid">
-      <div class="about__logo" aria-hidden="true">
-        <svg viewBox="0 0 40 40" class="about__mark">
-          <rect x="3" y="3" width="34" height="34" fill="none" stroke="currentColor" stroke-width=".6"/>
-          <path class="about__path" d="M12 29V12l16 17V12" fill="none" stroke="currentColor" stroke-width=".8"/>
-          <circle cx="28" cy="7.6" r="1.6" fill="#c9a45c"/>
-        </svg>
+  <!-- Xaridor uchun: ikki yo'l -->
+  <section class="section paths" id="yollar">
+    <div class="wrap">
+      <div class="rule"><span>Xaridor uchun · ikki yo'l</span></div>
+      <div class="section__head section__head--split">
+        <h2>Uyingizni <em>yangilayapsizmi?</em></h2>
+        <p class="section__sub">Bu katta qaror ekanini bilamiz. Shuning uchun soddalashtirish mumkin bo'lgan hamma narsani soddalashtiramiz: loyiha ham, to'lov ham.</p>
       </div>
-      <div class="about__text">
-        <p class="eyebrow eyebrow--gold">Biz haqimizda</p>
-        <h2>Belgimizning ma'nosi</h2>
-        <p class="about__lead">NordForm — “shimoliy shakl”. Biz uy uchun ortiqcha bezaksiz, lekin uzoq xizmat qiladigan, qo'lga yoqimli mebel yaratamiz.</p>
-        <ul class="meaning">
-          <li><span class="meaning__ico meaning__ico--sq"></span><div><b>Ingichka kvadrat — Form, uy</b><p>To'rt devor, xona va mebelning o'zi. Sodda, mutanosib, ishonchli shakl.</p></div></li>
-          <li><span class="meaning__ico meaning__ico--n"></span><div><b>Uzluksiz chiziq — N harfi</b><p>Bitta uzilmas chiziq: g'oyadan tayyor mebelgacha yo'l, ustaning qo'li hech to'xtamaydi.</p></div></li>
-          <li><span class="meaning__ico meaning__ico--dot"></span><div><b>Oltin nuqta — Shimol yulduzi</b><p>Qutb yulduzi doim yo'l ko'rsatadi. Biz uchun u — sifat va halollik mezoni. Chiziq aynan unga olib boradi.</p></div></li>
-        </ul>
-        <div class="stats">
-          <div><b data-count="12">12</b><span>yillik tajriba</span></div>
-          <div><b data-count="18000" data-suffix="+">18 000+</b><span>mamnun oila</span></div>
-          <div><b data-count="3">3</b><span>shou-rum: Toshkent, Samarqand, Farg'ona</span></div>
+    </div>
+    <div class="paths__media wrap">
+      <div class="paths__img">
+        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=1800&q=70&auto=format&fit=crop" alt="To'q ko'k fasadli oshxona" onerror="this.classList.add('img-fail')">
+      </div>
+      <div class="paths__cards">
+        <article class="path">
+          <span class="path__ico"><svg><use href="#i-ruler"/></svg></span>
+          <p class="path__tag">01 — Shaxsiy dizayner</p>
+          <h3>O'lchovingizga loyiha</h3>
+          <p>Dizaynerimiz uyingizga bepul keladi, o'lchov oladi va 3 kun ichida oshxona yoki shkafning 3D loyihasini tayyorlaydi.</p>
+          <a href="tel:+998712000000" class="pill">Qo'ng'iroq qilish <span><svg><use href="#i-arrow"/></svg></span></a>
+        </article>
+        <article class="path">
+          <span class="path__ico"><svg><use href="#i-card"/></svg></span>
+          <p class="path__tag">02 — Muddatli to'lov</p>
+          <h3>12 oy, 0% ustamasiz</h3>
+          <p>Istalgan mebelni hoziroq oling, to'lovni 12 oyga bo'ling. Rasmiylashtirish 15 daqiqa, ortiqcha hujjatlarsiz.</p>
+          <a href="#katalog" class="pill" data-cat="all">Mebel tanlash <span><svg><use href="#i-arrow"/></svg></span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Jarayon: besh qadam -->
+  <section class="process" id="jarayon">
+    <div class="wrap">
+      <div class="rule rule--light"><span>Jarayon</span></div>
+      <h2>Besh qadamda <em>yangi uy</em></h2>
+      <div class="process__grid">
+        <div class="process__art" aria-hidden="true">
+          <svg viewBox="0 0 200 200" class="process__svg">
+            <path class="p-plane" d="M100 40 170 80 100 120 30 80z"/>
+            <path class="p-plane p-plane--2" d="M100 70 150 98 100 126 50 98z"/>
+            <path class="p-line" d="M30 80v40l70 40 70-40V80"/>
+            <circle class="p-dot" data-step="0" cx="100" cy="62" r="5"/>
+            <circle class="p-dot" data-step="1" cx="140" cy="84" r="5"/>
+            <circle class="p-dot" data-step="2" cx="100" cy="98" r="5"/>
+            <circle class="p-dot" data-step="3" cx="62" cy="104" r="5"/>
+            <circle class="p-dot" data-step="4" cx="100" cy="140" r="5"/>
+          </svg>
+          <span class="process__step" id="processStep">01 / 05</span>
+        </div>
+        <ol class="steps" id="steps">
+          <li class="is-open"><button aria-expanded="true"><span>01</span><b>Maslahat</b><svg><use href="#i-plus"/></svg></button>
+            <div class="steps__body"><p>Shou-rumda yoki onlayn yarim soatlik suhbat. Xona, uslub, byudjet va muddatni aniqlaymiz — ortiqcha taqdimotlarsiz.</p></div></li>
+          <li><button aria-expanded="false"><span>02</span><b>O'lchov va loyiha</b><svg><use href="#i-plus"/></svg></button>
+            <div class="steps__body"><p>Dizayner bepul o'lchov oladi va 3 kun ichida 3D loyiha, rang va material variantlarini taqdim etadi.</p></div></li>
+          <li><button aria-expanded="false"><span>03</span><b>Shartnoma</b><svg><use href="#i-plus"/></svg></button>
+            <div class="steps__body"><p>Narx, muddat va to'lov jadvali qat'iy belgilanadi. Xohlasangiz — 12 oylik muddatli to'lov, 0% ustamasiz.</p></div></li>
+          <li><button aria-expanded="false"><span>04</span><b>Ishlab chiqarish</b><svg><use href="#i-plus"/></svg></button>
+            <div class="steps__body"><p>Ustaxonamizda yasaladi va har bir buyum sifat nazoratidan o'tadi. Har bosqich haqida xabar berib turamiz.</p></div></li>
+          <li><button aria-expanded="false"><span>05</span><b>Yetkazish va yig'ish</b><svg><use href="#i-plus"/></svg></button>
+            <div class="steps__body"><p>Bepul yetkazamiz, yig'amiz va joyiga o'rnatamiz. Undan keyin ham aloqadamiz: 5 yil kafolat xizmati.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Keng rasm lentasi -->
+  <section class="band">
+    <img class="band__img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=2000&q=65&auto=format&fit=crop" alt="Yorug' ochiq zal va ovqat zonasi" onerror="this.classList.add('img-fail')">
+    <div class="band__veil"></div>
+    <div class="band__content">
+      <p class="band__tag">Shou-rum · Toshkent</p>
+      <h2>Sokin shakl — <em>har bir xonada</em></h2>
+      <a href="#katalog" class="band__play" data-cat="all" aria-label="Katalogga o'tish"><svg><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+
+  <!-- Tayyor xona yechimlari: karusel -->
+  <section class="section" id="xonalar">
+    <div class="wrap">
+      <div class="rule"><span>Tayyor yechimlar</span></div>
+      <div class="section__head">
+        <h2>Xonangiz <em>qanday bo'lishi mumkin</em></h2>
+        <a href="#katalog" class="link-arrow" data-cat="all">Barcha mebellar <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+    <div class="rail" id="roomRail">
+      <div class="rail__track rail__track--rooms">
+        <a class="story" href="#katalog" data-cat="yumshoq">
+          <div class="story__media"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&q=70&auto=format&fit=crop" alt="Bej tonlaridagi mehmonxona" onerror="this.classList.add('img-fail')"></div>
+          <p class="story__meta">Mehmonxona · Yumshoq mebel</p>
+          <h3>Iliq minimalizm</h3>
+          <p>Bej divan, yog'och stolcha va yumshoq yorug'lik — kun oxirida dam oladigan xona.</p>
+          <span class="story__more">Ko'rish <svg><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="story" href="#katalog" data-cat="yotoqxona">
+          <div class="story__media"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1617104678098-de229db51175?w=800&q=70&auto=format&fit=crop" alt="To'q devorli yotoqxona" onerror="this.classList.add('img-fail')"></div>
+          <p class="story__meta">Yotoqxona · Kravatlar</p>
+          <h3>Tungi sukunat</h3>
+          <p>To'q devor, yumshoq bosh qismli kravat va ortiqcha narsalarsiz tinch muhit.</p>
+          <span class="story__more">Ko'rish <svg><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="story" href="#katalog" data-cat="oshxona">
+          <div class="story__media"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1588854337236-6889d631faa8?w=800&q=70&auto=format&fit=crop" alt="To'q ko'k oshxona" onerror="this.classList.add('img-fail')"></div>
+          <p class="story__meta">Oshxona · To'plamlar</p>
+          <h3>Navy va marmar</h3>
+          <p>To'q ko'k fasadlar, oltin tutqichlar va yorug' ish yuzasi — klassika zamonaviy talqinda.</p>
+          <span class="story__more">Ko'rish <svg><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="story" href="#katalog" data-cat="stol-stul">
+          <div class="story__media"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800&q=70&auto=format&fit=crop" alt="Yorug' ochiq zal va ovqat zonasi" onerror="this.classList.add('img-fail')"></div>
+          <p class="story__meta">Ovqat zonasi · Stol va stullar</p>
+          <h3>Oila davrasida</h3>
+          <p>Katta stol, qulay stullar va ochiq makon — butun oila bir joyga yig'iladigan zona.</p>
+          <span class="story__more">Ko'rish <svg><use href="#i-arrow"/></svg></span>
+        </a>
+        <a class="story" href="#katalog" data-cat="shkaflar">
+          <div class="story__media"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1722349674028-a148f4364e43?w=800&q=70&auto=format&fit=crop" alt="Shkaf va saqlash tizimi" onerror="this.classList.add('img-fail')"></div>
+          <p class="story__meta">Saqlash · Shkaflar</p>
+          <h3>Hamma narsa o'z joyida</h3>
+          <p>O'lchovga yasalgan shkaflar va komodlar — tartib o'z-o'zidan saqlanadigan uy.</p>
+          <span class="story__more">Ko'rish <svg><use href="#i-arrow"/></svg></span>
+        </a>
+        <div class="story story--cta">
+          <p class="story__meta">Katalog</p>
+          <h3>Barcha mebellarni ko'ring</h3>
+          <p>45 ta mahsulot, 8 kategoriya, har biri bir nechta rangda.</p>
+          <a href="#katalog" class="btn btn--gold" data-cat="all">Katalogga o'tish <svg><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </div>
+    <div class="wrap">
+      <div class="rail__nav" data-rail="roomRail">
+        <div class="rail__bar"><i></i></div>
+        <span class="rail__count">01 / 06</span>
+        <button class="rail__btn" data-dir="-1" aria-label="Oldingi"><svg><use href="#i-arrow"/></svg></button>
+        <button class="rail__btn" data-dir="1" aria-label="Keyingi"><svg><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
   </section>
 
-  <!-- Service / newsletter -->
-  <section class="section wrap service">
-    <div class="service__card">
-      <p class="eyebrow">Shaxsiy dizayner</p>
-      <h3>Oshxona yoki shkafni o'lchovingizga loyihalaymiz</h3>
-      <p>Dizaynerimiz uyingizga bepul keladi, o'lchov oladi va 3 kun ichida 3D loyiha tayyorlaydi.</p>
-      <a href="tel:+998712000000" class="btn btn--dark">+998 71 200 00 00</a>
+  <!-- Obuna: rasm fonida -->
+  <section class="newsletter">
+    <img class="newsletter__bg" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=2000&q=60&auto=format&fit=crop" alt="" aria-hidden="true">
+    <div class="newsletter__veil"></div>
+    <div class="wrap">
+      <form class="newsletter__box" id="newsForm">
+        <div>
+          <div class="rule rule--light"><span>Yangiliklar ro'yxati</span></div>
+          <h2>Yangi kolleksiyalar —<br><em>saytga chiqmasdan oldin</em></h2>
+          <p>Faqat muhim yangiliklar: yangi kolleksiya, chegirma va shou-rum tadbirlari. Oyiga 2 martadan ko'p emas.</p>
+        </div>
+        <div class="newsletter__form">
+          <div class="news">
+            <input type="email" required placeholder="Email manzilingiz" aria-label="Email">
+            <button class="btn btn--gold" type="submit">Obuna bo'lish</button>
+          </div>
+          <label class="news__consent"><input type="checkbox" required> <span>NordForm yangiliklarini email orqali olishga roziman. Istalgan vaqtda obunani bekor qilish mumkin.</span></label>
+        </div>
+      </form>
     </div>
-    <form class="service__card service__card--navy" id="newsForm">
-      <p class="eyebrow eyebrow--gold">Yangiliklar</p>
-      <h3>Yangi kolleksiyalarni birinchi bo'lib ko'ring</h3>
-      <div class="news">
-        <input type="email" required placeholder="Email manzilingiz" aria-label="Email">
-        <button class="btn btn--gold" type="submit">Obuna</button>
-      </div>
-      <small>Faqat foydali xatlar, oyiga 2 martadan ko'p emas.</small>
-    </form>
   </section>
 </main>
 
-<footer class="footer">
+<footer class="footer" id="aloqa">
   <div class="wrap">
-    <div class="footer__cta">
-      <h2>Uyingizga <em>sokin shakl</em><br>olib kelamiz.</h2>
-      <div class="footer__cta-side">
-        <p>Shou-rumimizga keling yoki dizaynerimiz bilan bepul maslahatlashing — loyiha, o'lchov va yetkazish bizdan.</p>
-        <div class="footer__btns">
-          <a href="tel:+998712000000" class="btn btn--gold">Qo'ng'iroq qilish <svg><use href="#i-arrow"/></svg></a>
-          <a href="#katalog" class="btn btn--ghost-light" data-cat="all">Katalog</a>
-        </div>
-      </div>
-    </div>
-
     <div class="footer__grid">
       <div class="footer__brand">
         <a href="#top" class="logo logo--light footer__logo"><svg class="logo__mark"><use href="#logo-mark"/></svg><span class="logo__word">Nord<em>Form</em></span></a>
-        <p class="footer__about">Shimoliy dizayndagi premium mebel. O'zbekistonda loyihalanadi, har bir buyum sifat nazoratidan o'tadi.</p>
-        <div class="social">
-          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg></a>
-          <a href="#" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4 2-15zM9 13l9-6-7 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
-          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
-          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></a>
-        </div>
-      </div>
-      <div class="footer__col">
-        <h5>Katalog</h5>
-        <a href="#katalog" data-cat="yumshoq">Yumshoq mebel</a>
-        <a href="#katalog" data-cat="yotoqxona">Yotoqxona</a>
-        <a href="#katalog" data-cat="oshxona">Oshxona mebeli</a>
-        <a href="#katalog" data-cat="eshiklar">Eshiklar</a>
-        <a href="#katalog" data-cat="shkaflar">Shkaflar</a>
+        <a class="footer__phone" href="tel:+998712000000">+998 71 200 00 00</a>
+        <p class="footer__line"><span>Email</span> info@nordform.uz</p>
+        <p class="footer__line"><span>Ish vaqti</span> Har kuni 10:00 – 20:00</p>
       </div>
       <div class="footer__col">
         <h5>Xaridorlarga</h5>
-        <a href="#biz">Biz haqimizda</a>
-        <a href="#katalog">Yetkazib berish</a>
-        <a href="#katalog">Muddatli to'lov</a>
-        <a href="#katalog">Kafolat va qaytarish</a>
+        <a href="#jarayon">Buyurtma jarayoni</a>
+        <a href="#yollar">Shaxsiy dizayner</a>
+        <a href="#yollar">Muddatli to'lov</a>
+        <a href="#jarayon">Yetkazib berish</a>
+        <a href="#jarayon">Kafolat va qaytarish</a>
       </div>
       <div class="footer__col">
         <h5>Shou-rumlar</h5>
         <p><b>Toshkent</b>Amir Temur ko'chasi, 42</p>
         <p><b>Samarqand</b>Registon ko'chasi, 7</p>
         <p><b>Farg'ona</b>Mustaqillik ko'chasi, 15</p>
-        <p class="footer__hours">Har kuni 10:00 – 20:00</p>
+      </div>
+      <div class="footer__col">
+        <h5>Katalog</h5>
+        <div id="footerCats"></div>
       </div>
     </div>
-
+    <div class="footer__mono" aria-hidden="true">N<i></i>F</div>
     <div class="footer__pay">
       <span>To'lov usullari</span>
       <ul><li>Click</li><li>Payme</li><li>Uzcard</li><li>Humo</li><li>Visa</li><li>Muddatli to'lov</li></ul>
+      <div class="social">
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg></a>
+        <a href="#" aria-label="Telegram"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 4 2-15zM9 13l9-6-7 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v7h4v-7h3l1-4h-4V8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></a>
+      </div>
     </div>
-
     <div class="footer__bottom">
-      <span>© 2026 NordForm. Barcha huquqlar himoyalangan.</span>
+      <span>© 2014–2026 NordForm. Barcha huquqlar himoyalangan.</span>
       <span>Narxlar so'mda, QQS bilan</span>
       <a href="#top" class="footer__top" aria-label="Yuqoriga">Yuqoriga <svg><use href="#i-arrow"/></svg></a>
     </div>
   </div>
-  <div class="footer__giant" aria-hidden="true">Nord<em>Form</em><i></i></div>
 </footer>
 
 <!-- Drawer: cart / favorites -->
@@ -328,7 +502,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=7"></script>
-<script src="app.js?v=7" defer></script>
+<script src="data.js?v=10"></script>
+<script src="app.js?v=10" defer></script>
 </body>
 </html>

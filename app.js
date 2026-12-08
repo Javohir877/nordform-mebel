@@ -84,12 +84,18 @@
 
   /* ---------- categories ---------- */
   function countIn(cat) { return D.PRODUCTS.filter(function (p) { return p.cat === cat; }).length; }
+  /* kategoriya guruhlari (karusel tablari uchun) */
+  var GROUP = { yumshoq: "home", yotoqxona: "home", eshiklar: "home", shkaflar: "home", oshxona: "kitchen", "stol-stul": "kitchen", ofis: "work", bolalar: "work" };
   $("#cats").innerHTML = D.CATEGORIES.map(function (c, i) {
-    var w = i < 2 ? 1000 : 600;
-    return '<a class="cat" href="#katalog" data-cat="' + c.id + '">' +
-      '<img loading="lazy" decoding="async" src="' + img(c.img, w) + '" alt="' + esc(c.name) + '"' + FAIL + '>' +
-      '<div class="cat__cap"><div><span>' + esc(c.hint) + '</span><b>' + esc(c.name) + '</b></div><i>' + countIn(c.id) + ' ta</i></div></a>';
+    return '<a class="cat" href="#katalog" data-cat="' + c.id + '" data-group="' + (GROUP[c.id] || "home") + '">' +
+      '<img loading="lazy" decoding="async" src="' + img(c.img, 700) + '" alt="' + esc(c.name) + '"' + FAIL + '>' +
+      '<span class="cat__chip">' + (i < 9 ? "0" : "") + (i + 1) + ' · ' + esc(c.hint) + '</span>' +
+      '<div class="cat__panel"><span>Kategoriya</span><b>' + esc(c.name) + '</b>' +
+      '<div class="cat__row"><span>' + countIn(c.id) + ' ta mahsulot</span>' + ICON("i-arrow") + '</div></div></a>';
   }).join("");
+  var catLinks = D.CATEGORIES.map(function (c) { return '<a href="#katalog" data-cat="' + c.id + '">' + esc(c.name) + '<small>' + countIn(c.id) + '</small></a>'; }).join("");
+  $("#menuCats").innerHTML = catLinks;
+  $("#footerCats").innerHTML = catLinks.replace(/<small>\d+<\/small>/g, "");
 
   $("#catFilter").innerHTML = '<button data-cat="all" class="is-active">Barchasi <small>' + D.PRODUCTS.length + '</small></button>' +
     D.CATEGORIES.map(function (c) { return '<button data-cat="' + c.id + '">' + esc(c.name) + ' <small>' + countIn(c.id) + '</small></button>'; }).join("");
@@ -299,13 +305,20 @@
     ovT = setTimeout(function () { overlay.hidden = true; overlay.classList.remove("is-leaving"); }, reduceMotion ? 0 : 350);
   }
   overlay.addEventListener("click", function () { var f = layers[layers.length - 1]; if (f) f(); });
-  function openNav() { $("#nav").classList.add("is-open"); $(".header").classList.add("nav-open"); showOverlay(closeNav); }
+  /* to'liq ekranli menyu */
+  function setNav(on) {
+    $("#nav").classList.toggle("is-open", on); $("#nav").setAttribute("aria-hidden", String(!on));
+    $(".header").classList.toggle("nav-open", on);
+    $("#menuBtn").setAttribute("aria-expanded", String(on));
+    $("#menuBtn").setAttribute("aria-label", on ? "Menyuni yopish" : "Menyuni ochish");
+  }
+  function openNav() { setNav(true); showOverlay(closeNav); }
   function closeNav() {
     if (!$("#nav").classList.contains("is-open")) return;
-    $("#nav").classList.remove("is-open"); $(".header").classList.remove("nav-open"); hideOverlay(closeNav);
+    setNav(false); hideOverlay(closeNav);
   }
   $("#nav").addEventListener("click", function (e) { if (e.target.closest("a")) closeNav(); });
-  $("#menuBtn").addEventListener("click", openNav);
+  $("#menuBtn").addEventListener("click", function () { if ($("#nav").classList.contains("is-open")) closeNav(); else openNav(); });
   function openFilters() { $("#filters").classList.add("is-open"); showOverlay(closeFilters); }
   function closeFilters() { if (!$("#filters").classList.contains("is-open")) return; $("#filters").classList.remove("is-open"); hideOverlay(closeFilters); }
   $("#filterToggle").addEventListener("click", openFilters);
@@ -708,19 +721,56 @@
     var y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
     prog.style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
     header.classList.toggle("is-scrolled", y > 10);
+    header.classList.toggle("is-light", y > heroH - 90);
     top.classList.toggle("is-on", y > 900);
+    litWords();
+    bandMove();
+  }
+  var heroH = 0;
+  function measure() { heroH = $(".hero").offsetHeight; }
+  measure();
+  window.addEventListener("resize", function () { measure(); onScroll(); });
+
+  /* Missiya: so'zlar o'qilgandek birin-ketin yorishadi */
+  var stmt = $("#statement"), words = [];
+  (function () {
+    var gold = { "uyga": 1, "shakl": 1, "beramiz": 1 };
+    stmt.innerHTML = stmt.textContent.trim().split(/\s+/).map(function (w) {
+      var g = gold[w.replace(/[^a-z']/gi, "").toLowerCase()];
+      return '<span class="w' + (g ? " is-gold" : "") + '">' + esc(w) + '</span>';
+    }).join(" ");
+    words = $$(".w", stmt);
+    if (reduceMotion) words.forEach(function (w) { w.classList.add("is-lit"); });
+  })();
+  function litWords() {
+    if (reduceMotion || !words.length) return;
+    var r = stmt.getBoundingClientRect(), vh = innerHeight;
+    if (r.top > vh || r.bottom < 0) return;
+    var k = Math.min(Math.max((vh * .82 - r.top) / (r.height + vh * .3), 0), 1);
+    var n = Math.round(k * words.length);
+    words.forEach(function (w, i) { w.classList.toggle("is-lit", i < n); });
+  }
+
+  /* keng rasm lentasida yengil parallaks */
+  var band = $(".band"), bandImg = $(".band__img");
+  function bandMove() {
+    if (reduceMotion) return;
+    var r = band.getBoundingClientRect(), vh = innerHeight;
+    if (r.bottom < 0 || r.top > vh) return;
+    bandImg.style.setProperty("--py", ((r.top + r.height / 2 - vh / 2) * -0.08).toFixed(1) + "px");
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
   /* sonlar sanog'i */
   function countUp(el) {
-    var end = +el.dataset.count, suf = el.dataset.suffix || "", t0 = null, dur = 1600;
+    var end = +el.dataset.count, suf = el.dataset.suffix || "", pad = +el.dataset.pad || 0, t0 = null, dur = 1600;
     if (reduceMotion) return;
     function step(t) {
       if (!t0) t0 = t;
       var k = Math.min((t - t0) / dur, 1), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
-      el.textContent = String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (k === 1 ? suf : "");
+      var txt = String(v); while (txt.length < pad) txt = "0" + txt;
+      el.textContent = txt.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (k === 1 ? suf : "");
       if (k < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
@@ -728,7 +778,7 @@
 
   /* scroll reveal */
   if ("IntersectionObserver" in window && !reduceMotion) {
-    var groups = [".section__head", ".cat", ".room", ".about__logo", ".about__text > *", ".service__card", ".footer__cta", ".footer__grid > *", ".footer__pay"];
+    var groups = [".rule", ".section__head", ".tabs-line", ".cat", ".mission__media", ".mission__text > *", ".why__head", ".why__card", ".paths__img", ".path", ".process h2", ".process__art", ".steps li", ".band__content", ".story", ".newsletter__box", ".footer__grid > *", ".footer__pay"];
     groups.forEach(function (sel) {
       $$(sel).forEach(function (el) {
         var sibs = Array.prototype.indexOf.call(el.parentNode.children, el);
@@ -739,13 +789,62 @@
     var rio = new IntersectionObserver(function (en) {
       en.forEach(function (x) {
         if (!x.isIntersecting) return;
-        x.target.classList.add("is-in");
-        $$("[data-count]", x.target).forEach(countUp);
-        rio.unobserve(x.target);
+        var el = x.target;
+        el.classList.add("is-in");
+        $$("[data-count]", el).forEach(countUp);
+        rio.unobserve(el);
+        /* kirish tugagach reveal klassi olinadi: hover effektlari bemalol ishlaydi */
+        setTimeout(function () { el.classList.remove("reveal", "is-in"); el.style.removeProperty("--d"); }, 1600);
       });
     }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
     $$(".reveal").forEach(function (el) { rio.observe(el); });
   }
+
+  /* ---------- gorizontal karusellar ---------- */
+  var rails = $$(".rail__nav").map(function (nav) {
+    var rail = document.getElementById(nav.dataset.rail), bar = $(".rail__bar i", nav), cnt = $(".rail__count", nav);
+    var btns = $$(".rail__btn", nav);
+    function items() { return $$(".rail__track > *", rail).filter(function (el) { return !el.classList.contains("is-hidden"); }); }
+    function stepW() { var it = items(); if (it.length < 2) return rail.clientWidth; return it[1].offsetLeft - it[0].offsetLeft; }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function update() {
+      var sl = rail.scrollLeft, cw = rail.clientWidth, sw = rail.scrollWidth, max = sw - cw, list = items();
+      bar.style.setProperty("--w", Math.min(100, cw / sw * 100).toFixed(2) + "%");
+      bar.style.setProperty("--x", (sl / cw * 100).toFixed(2) + "%");
+      var idx = max <= 2 ? 1 : Math.min(list.length, Math.round(sl / stepW()) + 1);
+      if (max > 2 && sl >= max - 2) idx = list.length;
+      cnt.textContent = pad(idx) + " / " + pad(list.length);
+      btns[0].disabled = sl <= 2; btns[1].disabled = sl >= max - 2;
+    }
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest(".rail__btn"); if (!b) return;
+      rail.scrollBy({ left: +b.dataset.dir * stepW(), behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    var q = false;
+    rail.addEventListener("scroll", function () { if (!q) { q = true; requestAnimationFrame(function () { q = false; update(); }); } }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return { rail: rail, update: update };
+  });
+
+  /* kategoriya guruhlari */
+  $("#catTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    $$("#catTabs button").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+    var g = b.dataset.group;
+    $$("#cats .cat").forEach(function (c) { c.classList.toggle("is-hidden", g !== "all" && c.dataset.group !== g); });
+    rails[0].rail.scrollLeft = 0; rails[0].update();
+  });
+
+  /* jarayon: akkordeon + chizmadagi nuqta */
+  var stepItems = $$("#steps li"), dots = $$(".p-dot");
+  function openStep(i) {
+    stepItems.forEach(function (li, k) { var on = k === i; li.classList.toggle("is-open", on); $("button", li).setAttribute("aria-expanded", String(on)); });
+    dots.forEach(function (d) { d.classList.toggle("is-on", +d.dataset.step === i); });
+    $("#processStep").textContent = "0" + (i + 1) + " / 0" + stepItems.length;
+  }
+  stepItems.forEach(function (li, i) { $("button", li).addEventListener("click", function () { openStep(i); }); });
+  openStep(0);
 
   /* init */
   renderGrid();
