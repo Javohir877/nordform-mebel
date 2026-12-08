@@ -94,8 +94,8 @@ window.NF = (function () {
     p("vik-shkaf", "Vik ikki eshikli shkaf", "shkaflar", "1706734463726-0ed0e7de3e4e", 7400000, ["yongoq", "eman"], "shkaf", { desc: "Yong'oq shponli ixcham shkaf, ichida javon va ilgich.", dims: "120 × 58 × 210 sm" }),
     p("rib-komod", "Rib komodi", "shkaflar", "1767963758785-b9def36c13e3", 5600000, ["eman", "oq", "qora"], "shkaf", { badge: "Yangi", desc: "Reyka fasadli zamonaviy komod — mehmonxona va zal uchun.", dims: "180 × 45 × 75 sm" }),
     p("teak-komod", "Teak tortmali komod", "shkaflar", "1612908317776-a3afde8232fa", 4900000, ["yongoq"], "shkaf", { desc: "60-yillar uslubidagi oltita tortmali komod.", dims: "150 × 45 × 80 sm" }),
-    p("lumo-tumba", "Lumo TV tumbasi", "shkaflar", "1618220048045-10a6dbdf83e0", 3800000, ["oq", "qora"], "shkaf", { desc: "Osma oq TV tumba, yashirin kabel yo'llari bilan.", dims: "160 × 40 × 45 sm" }),
-    p("bibli-javon", "Bibli kitob javoni", "shkaflar", "1602722053020-af31042989d5", 4300000, ["oq", "eman"], "shkaf", { desc: "Katta oilaviy kutubxona uchun modulli javon.", dims: "160 × 35 × 200 sm" }),
+    p("lumo-tumba", "Lumo TV tumbasi", "shkaflar", "1618220048045-10a6dbdf83e0", 3800000, ["oq"], "shkaf", { desc: "Osma oq TV tumba, yashirin kabel yo'llari bilan.", dims: "160 × 40 × 45 sm" }),
+    p("bibli-javon", "Bibli kitob javoni", "shkaflar", "1602722053020-af31042989d5", 4300000, ["eman"], "shkaf", { desc: "Katta oilaviy kutubxona uchun modulli javon.", dims: "160 × 35 × 200 sm" }),
 
     // Ofis
     p("atlas-stol", "Atlas ish stoli", "ofis", "1518455027359-f3f8164ba6bd", 4600000, ["oq", "kulrang"], "ofis", { desc: "Keng stoleshnitsa va kabel tashkilotchili ish stoli.", dims: "160 × 75 × 74 sm" }),
